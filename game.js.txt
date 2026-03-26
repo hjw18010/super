@@ -1,0 +1,68 @@
+const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 400,
+    parent: 'game-container',
+    physics: {
+        default: 'arcade',
+        arcade: {
+            gravity: { y: 600 },
+            debug: false
+        }
+    },
+    scene: {
+        preload: preload,
+        create: create,
+        update: update
+    }
+};
+
+const game = new Phaser.Game(config);
+let player;
+let platforms;
+let cursors;
+
+function preload() {
+    // 실제 이미지가 없으므로 색상 타일로 대체 (GitHub 업로드 시 이미지 파일로 교체 가능)
+    this.load.image('sky', 'https://labs.phaser.io/assets/skies/space3.png');
+    this.load.image('ground', 'https://labs.phaser.io/assets/sprites/platform.png');
+    this.load.image('mario', 'https://labs.phaser.io/assets/sprites/mario.png');
+}
+
+function create() {
+    // 배경 추가
+    this.add.image(400, 300, 'sky');
+
+    // 플랫폼(바닥) 그룹 생성
+    platforms = this.physics.add.staticGroup();
+    platforms.create(400, 380, 'ground').setScale(2).refreshBody();
+    platforms.create(600, 250, 'ground');
+    platforms.create(50, 200, 'ground');
+    platforms.create(750, 150, 'ground');
+
+    // 플레이어 생성
+    player = this.physics.add.sprite(100, 300, 'mario');
+    player.setBounce(0.2); // 약간의 탄성
+    player.setCollideWorldBounds(true); // 화면 밖으로 나가지 않게
+
+    // 충돌 설정
+    this.physics.add.collider(player, platforms);
+
+    // 키보드 입력 설정
+    cursors = this.input.keyboard.createCursorKeys();
+}
+
+function update() {
+    if (cursors.left.isDown) {
+        player.setVelocityX(-160);
+    } else if (cursors.right.isDown) {
+        player.setVelocityX(160);
+    } else {
+        player.setVelocityX(0);
+    }
+
+    // 점프 (바닥에 닿아있을 때만 가능)
+    if ((cursors.up.isDown || cursors.space.isDown) && player.body.touching.down) {
+        player.setVelocityY(-450);
+    }
+}
